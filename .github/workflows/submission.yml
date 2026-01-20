@@ -1,0 +1,38 @@
+name: B12 Submission
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Main Script
+        env:
+          # Passes GitHub context context to the script
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          
+          # Mapping GitHub Secrets to Environment Variables
+          B12_SIGNING_SECRET: ${{ secrets.B12_SIGNING_SECRET }}
+          MY_NAME: ${{ secrets.MY_NAME }}
+          MY_EMAIL: ${{ secrets.MY_EMAIL }}
+        run: python main.py
